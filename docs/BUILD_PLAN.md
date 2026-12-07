@@ -1,6 +1,6 @@
 # WASRA Platform – Build Plan
 
-Everything agreed so far for the new association and club app. Written 7 December 2026.
+Everything agreed so far for the new association and club app. Written 7 December 2026; WASRA One code reviewed 7 December 2026.
 Keep this file in the repo (`docs/BUILD_PLAN.md`) and update it as decisions change.
 
 ---
@@ -9,10 +9,10 @@ Keep this file in the repo (`docs/BUILD_PLAN.md`) and update it as decisions cha
 
 | Thing | Location | Notes |
 |---|---|---|
-| **New platform code** | GitHub **Walther22/wasra-platform** (private, empty at start) | All new work goes here. Claude must be connected to GitHub as **Walther22**. |
+| **New platform code** | GitHub **Walther22/wasra-platform** | **All new work goes here** (decided 7 Dec: the platform is built here, not by growing the WASRA One repo). Holds the WASPS code with full history. Currently public; the plan was private. |
 | **WASPS app (live, backup)** | GitHub **WaspsIsBest/wasps-sign-in**, its own Vercel project and its own Supabase project | **Do not change.** Stays live during the parallel run and is the fallback. Walther22 has read access. |
 | **Database for the platform** | The existing **WASRA One Supabase project** (Free plan now) | Move to **Pro before going live** (Free pauses after 7 idle days and has no daily backups). |
-| **WASRA One app code** | WASRA GitHub (repo name to confirm) | Needed to see how keys, lockers and notifications work today. |
+| **WASRA One app code** | GitHub **Walther22/https-ttxtxhqgkgihhscerdgf.supabase.co** (rename to e.g. `wasra-one` later). `Walther22/SignInApp` is empty and not used. | Vite + React "member-portal", plain JavaScript, calls Supabase directly. SQL in `sql/012`–`014`. **Do not change during the parallel run**; its features are ported into wasra-platform. |
 | FlyPaul443 | Another club's GitHub account | **Not involved.** Never give it access to WASRA or WASPS repos. |
 
 **First job in the new chat:** copy the WASPS code, with full history, from WaspsIsBest/wasps-sign-in into Walther22/wasra-platform, and add this file as `docs/BUILD_PLAN.md`.
@@ -36,21 +36,21 @@ Keep this file in the repo (`docs/BUILD_PLAN.md`) and update it as decisions cha
 
 | Table | What it is | Plan |
 |---|---|---|
-| `members` | wasra_number, first_name, surname, middle_name, club_no, is_active | **Becomes the single member register.** Merge with the WASPS `members` table (which adds preferred_name and a class). Add email and phone (admin-only), and club memberships as their own list. |
-| `memberT` | Raw Access import (MEMID, names, DOB as text, Sex, Club No) | Source for the register. **To confirm: MEMID = WASRA number on the card.** Row 2 is an empty leftover. |
+| `members` | wasra_number, first_name, surname, middle_name, club_no, is_active | **Confirmed 7 Dec: this is a VIEW, not a table.** WASRA One's `012` created it as a read-only view over `memberT` (id = wasra_number = MEMID, is_active always true). So **`memberT` is the real member data today.** The platform builds a proper register **table** (new name, e.g. `people`), filled from `memberT` and kept in step during the parallel run; `members` stays as WASRA One's view until switch-over. **Becomes the single member register.** Merge with the WASPS `members` table (which adds preferred_name and a class). Add email and phone (admin-only), and club memberships as their own list. |
+| `memberT` | Raw Access import (MEMID, names, DOB as text, Sex, Club No). **The actual member data today.** | Source for the register. WASRA One already treats **MEMID as the WASRA number** (keys, lockers and sign-in all look members up by it). Has a foreign key from Club No to ClubT. Row 2 is an empty leftover. |
 | `ClubT` | CLUBID, Club_Name, Incorporated, MCID | **Becomes the organiser list.** Add WASRA as an organiser. |
-| `PaidT` | Payments by financial year (FKFYID), member type, NIF signed, TRA/WASRA T&Cs, card printed | Gives **current-member status** for state event entry. FKFYID points to a financial-year table that isn't in the database (check). Dates and Y/N are stored as text (tidy later). |
-| `SignInT`, `OfficialRoleT` | Range sign-ins and duty officials by session date | **Merge with event sign-on** so there is one attendance record. Likely the source for the WA Police form. |
-| `user_profiles` | user_id, role, is_active | **Clash:** the WASPS app has a table with the same name but different roles (admin, organiser). Merge into **roles per organiser** (e.g. admin at WASPS, organiser at WASRA, register access only) and keep WASRA One's current access working. |
-| `portal_user_scope` | user_id, club_no | Already limits a login to one club. Extend it into club-level admin access. |
-| `register_access`, `register_people` | Register permissions and people | Keep. Fold into the roles model. |
+| `PaidT` | Payments by financial year (FKFYID), member type, NIF signed, TRA/WASRA T&Cs, card printed | Gives **current-member status** for state event entry. There is no financial-year table: the portal hard-codes the current year as **FKFYID = 3**. The platform needs a financial-year table instead. Dates and Y/N are stored as text (tidy later). |
+| `SignInT`, `OfficialRoleT` | Range sign-ins and duty officials by session date. Practice sign-in scans the membership-card QR code into `SignInT` (FKMemID, SessionDate, IsCurrentMember flag). | **Merge with event sign-on** so there is one attendance record. Likely the source for the WA Police form. |
+| `user_profiles` | user_id, role (admin, organiser, sign_in), is_active. `current_staff_role()` reads it; role admin gives full register access. | **Clash:** the WASPS app has a table with the same name but different roles (admin, organiser). Merge into **roles per organiser** (e.g. admin at WASPS, organiser at WASRA, register access only) and keep WASRA One's current access working. |
+| `portal_user_scope` | user_id, club_no | Club logins: restrictive row-level security limits `memberT` and `PaidT` to that club, blocks `SignInT` and member edits, and gives Notifications at report level. Already limits a login to one club. Extend it into club-level admin access. |
+| `register_access`, `register_people` | Per-person access per register: lockers and keys = view or edit; issues = report, view or edit. Admins always edit. | Keep. Fold into the roles model. |
 | `register_keys`, `key_assignments`, `app_key_register`, `app_key_history` | Keys | **Bring into the platform** (see section 4). |
 | `lockers`, `locker_assignments`, `app_locker_register`, `app_locker_history` | Lockers | **Bring into the platform.** |
 | `venue_issues`, `app_venue_issues` | Venue issue reports (photo, priority, status, resolution) | **Bring into the platform** as part of venue notifications. |
 
-There appear to be two versions of some tables (e.g. `venue_issues` and `app_venue_issues`), probably older and newer versions or views. Leave them alone until the WASRA One code has been checked.
+The `app_…` names are **views**, not duplicate tables: `app_venue_issues`, `app_key_register`, `app_key_history`, `app_locker_register` and `app_locker_history` sit over the real tables and join member names. Writes go through functions (`assign_key`, `return_key`, `assign_locker`, `return_locker`), which allow only one open assignment per item.
 
-**Rule:** don't change `members` or `user_profiles` without updating the WASRA One code at the same time.
+**Rule:** during the parallel run, don't change anything WASRA One reads or writes: `memberT`, `PaidT`, `SignInT`, `ClubT`, `members`, `user_profiles`, `register_access`, `register_people`, `portal_user_scope`, the key, locker and issue tables, and their functions. Add new tables alongside instead.
 
 ---
 
@@ -58,7 +58,10 @@ There appear to be two versions of some tables (e.g. `venue_issues` and `app_ven
 
 - **Key register and assignments:** assigned to members from the shared register, with history kept on each key. Managed by WASRA admins or whoever is nominated.
 - **Locker register and assignments:** same approach.
-- **Venue notifications (Whiteman Park):** notices and issue reports visible to **every club using the venue**. Club admins can post and respond. Issues are reported with a photo and tracked to resolved. Clubs at other venues (e.g. Donnybrook) only see their own venue. *Need a screenshot of the current notifications section to confirm what it does.*
+- **Venue notifications (Whiteman Park):** notices and issue reports visible to **every club using the venue**. Club admins can post and respond. Issues are reported with a photo and tracked to resolved. Clubs at other venues (e.g. Donnybrook) only see their own venue.
+  - **Today (from the code):** issue reports only, with no notices. Each has title, description, category, free-text location, priority (low, normal, urgent), status (open, in progress, resolved), a photo in the private `venue-issue-photos` bucket, and resolution notes. There is **no venue field**, so everyone sees every issue. Access: report = report and see own reports; view = see all; edit = action them.
+  - **New:** add a venue to each issue (and the photo rules), add posted notices, and limit both by venue.
+- **Keys today:** key type and number, deposit, condition on issue and return, notes. **Lockers today:** number, location, notes. Both can be held by a member (by WASRA number) or a named non-member.
 
 ---
 
@@ -139,7 +142,7 @@ There appear to be two versions of some tables (e.g. `venue_issues` and `app_ven
 ## 9. Build order
 
 1. **Copy** the WASPS code into Walther22/wasra-platform and add this plan as `docs/BUILD_PLAN.md`.
-2. **Review the WASRA One code** (keys, lockers, notifications, members, roles). Confirm whether to build in wasra-platform or grow the WASRA One repo, and confirm the plan with Paul **before changing any shared tables**.
+2. ~~**Review the WASRA One code**~~ Done 7 December 2026. Decision: build in **wasra-platform**. Still confirm with Paul **before changing any shared tables**.
 3. **Get the WASPS database structure.** The first SQL files that built the WASPS database aren't in the repo, so ask Paul for a **schema-only export** of the WASPS Supabase.
 4. **Phase 1 – Foundation:** a single migrations folder that builds the whole database; organisers, venues and club settings; roles per organiser; the shared member register with club memberships, email and status; WASPS set up as the first club and working as today; WASRA One keys, lockers and notifications; the **copy step** from the WASPS app for the parallel run.
 5. **Phase 2:** multi-day state events, matches and aggregates; rotating bays, medical locks, publish and late entries.
@@ -152,12 +155,14 @@ Work on branches. Paul merges to main himself (pushes straight to main are block
 
 ## 10. Still needed from Paul
 
-- [ ] Claude connected to GitHub as **Walther22** (new chat), with read access to WaspsIsBest/wasps-sign-in
-- [ ] **WASRA One repo name**, with Walther22 access
-- [ ] Confirm **MEMID = WASRA number** on the membership card
-- [ ] Screenshot of the WASRA One **notifications** section
+- [x] Claude connected to GitHub as **Walther22**; WASPS code copied in
+- [x] **WASRA One repo** found (see section 1) and reviewed
+- [x] **MEMID = WASRA number** (WASRA One already relies on it)
+- [x] WASRA One **notifications** checked in the code (no screenshot needed)
+- [x] **`members` is a view** over `memberT` (checked 7 Dec)
+- [ ] Make wasra-platform **private** if wanted
 - [ ] **Schema-only export** of the WASPS Supabase
 - [ ] WA Police **Python script, blank PDF and a filled example**
 - [ ] A past **State Championship programme and results sheet**
 - [ ] Confirm the weekly report **class order**, and whether 90m should be tie-broken on inners
-- [ ] Move the WASRA Supabase to **Pro** before go-live
+- [ ] Move the WASRA Supabase to **Pro** before go-live
