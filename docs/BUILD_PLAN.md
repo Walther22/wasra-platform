@@ -157,7 +157,7 @@ Claude pushes finished, tested changes straight to main (Paul's decision, 7 Dece
 
 - [x] Claude connected to GitHub as **Walther22**; WASPS code copied in
 - [x] **WASRA One repo** found (see section 1) and reviewed
-- [x] **MEMID = WASRA number** (WASRA One already relies on it)
+- [x] **WASRA number on the card = MEMID + 60000** (e.g. card 62348 = MEMID 2348), found 7 Dec when matching WASPS members. The platform stores the card number and keeps MEMID alongside.
 - [x] WASRA One **notifications** checked in the code (no screenshot needed)
 - [x] **`members` is a view** over `memberT` (checked 7 Dec)
 - [ ] Make wasra-platform **private** if wanted

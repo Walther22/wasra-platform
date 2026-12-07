@@ -103,6 +103,9 @@ Two sources, both re-runnable as often as needed:
 
 ## 7. Notes
 
+- **Card number = MEMID + 60000.** `people.wasra_number` is the number on the card (and in WASPS); `people.memid` is `memberT.MEMID`, used to match WASRA One (`memberT`, `PaidT`). See migration 006.
+- **WASPS copy** (migration 005) is loaded through `platform.wasps_staging`; the staged rows are personal data and are cleared after each copy. They are never stored in this repository.
+
 - **Financial years:** `PaidT.FKFYID` has no year table. Years are created as "Year 1", "Year 2" … for an admin to rename, and year **3 is current** (as WASRA One assumes) until an admin picks another: `select platform.copy_from_wasra_one(<year id>);`.
 - **Copy from WASRA One** (migration 002) reads `ClubT`, `memberT` and `PaidT` only. Every `ClubT` club becomes an organiser (inactive unless it is one of the platform clubs) so home clubs are kept. WASPS and Kalamunda are linked to `ClubT` by name; Subiaco and Donnybrook are linked by name if found, otherwise listed as an issue. `SignInT` and `OfficialRoleT` are copied with events (later migration).
 
