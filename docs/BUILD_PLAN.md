@@ -36,8 +36,8 @@ Keep this file in the repo (`docs/BUILD_PLAN.md`) and update it as decisions cha
 
 | Table | What it is | Plan |
 |---|---|---|
-| `members` | wasra_number, first_name, surname, middle_name, club_no, is_active | **Check whether this is a table or a view:** WASRA One's `012` creates `members` as a read-only view over `memberT` (id = wasra_number = MEMID) when no table exists. **Becomes the single member register.** Merge with the WASPS `members` table (which adds preferred_name and a class). Add email and phone (admin-only), and club memberships as their own list. |
-| `memberT` | Raw Access import (MEMID, names, DOB as text, Sex, Club No) | Source for the register. WASRA One already treats **MEMID as the WASRA number** (keys, lockers and sign-in all look members up by it). Has a foreign key from Club No to ClubT. Row 2 is an empty leftover. |
+| `members` | wasra_number, first_name, surname, middle_name, club_no, is_active | **Confirmed 7 Dec: this is a VIEW, not a table.** WASRA One's `012` created it as a read-only view over `memberT` (id = wasra_number = MEMID, is_active always true). So **`memberT` is the real member data today.** The platform builds a proper register **table** (new name, e.g. `people`), filled from `memberT` and kept in step during the parallel run; `members` stays as WASRA One's view until switch-over. **Becomes the single member register.** Merge with the WASPS `members` table (which adds preferred_name and a class). Add email and phone (admin-only), and club memberships as their own list. |
+| `memberT` | Raw Access import (MEMID, names, DOB as text, Sex, Club No). **The actual member data today.** | Source for the register. WASRA One already treats **MEMID as the WASRA number** (keys, lockers and sign-in all look members up by it). Has a foreign key from Club No to ClubT. Row 2 is an empty leftover. |
 | `ClubT` | CLUBID, Club_Name, Incorporated, MCID | **Becomes the organiser list.** Add WASRA as an organiser. |
 | `PaidT` | Payments by financial year (FKFYID), member type, NIF signed, TRA/WASRA T&Cs, card printed | Gives **current-member status** for state event entry. There is no financial-year table: the portal hard-codes the current year as **FKFYID = 3**. The platform needs a financial-year table instead. Dates and Y/N are stored as text (tidy later). |
 | `SignInT`, `OfficialRoleT` | Range sign-ins and duty officials by session date. Practice sign-in scans the membership-card QR code into `SignInT` (FKMemID, SessionDate, IsCurrentMember flag). | **Merge with event sign-on** so there is one attendance record. Likely the source for the WA Police form. |
@@ -159,7 +159,7 @@ Work on branches. Paul merges to main himself (pushes straight to main are block
 - [x] **WASRA One repo** found (see section 1) and reviewed
 - [x] **MEMID = WASRA number** (WASRA One already relies on it)
 - [x] WASRA One **notifications** checked in the code (no screenshot needed)
-- [ ] Is **`members` a table or a view** in the WASRA Supabase?
+- [x] **`members` is a view** over `memberT` (checked 7 Dec)
 - [ ] Make wasra-platform **private** if wanted
 - [ ] **Schema-only export** of the WASPS Supabase
 - [ ] WA Police **Python script, blank PDF and a filled example**
