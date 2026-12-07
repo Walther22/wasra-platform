@@ -165,4 +165,4 @@ Work on branches. Paul merges to main himself (pushes straight to main are block
 - [ ] WA Police **Python script, blank PDF and a filled example**
 - [ ] A past **State Championship programme and results sheet**
 - [ ] Confirm the weekly report **class order**, and whether 90m should be tie-broken on inners
-- [ ] Move the WASRA Supabase to **Pro** before go-live
+- [ ] Move the WASRA Supabase to **Pro** before go-live
