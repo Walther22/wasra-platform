@@ -1,6 +1,6 @@
 # Phase 1 – Foundation: database design
 
-Draft, 7 December 2026. For Paul to check before any database changes are made.
+Agreed 7 December 2026 (decisions in section 6). First migration: `supabase/migrations/20261207000001_platform_foundation.sql`.
 Sources: `docs/BUILD_PLAN.md`, the WASPS structure in `supabase/reference/`, and the WASRA One code (`sql/012`–`014`).
 
 ---
@@ -90,8 +90,18 @@ Two sources, both re-runnable as often as needed:
 5. Keys, lockers, issues and notices screens.
 6. Paul tests a full WASPS Thursday on the platform side by side with the live app.
 
-## 6. Decisions needed from Paul
+## 6. Decisions (Paul, 7 December 2026)
 
-1. A separate `platform` schema (recommended), or put everything in `public` with new names?
-2. Where a WASPS member and `memberT` disagree, is `memberT` always right?
-3. Which logins to set up first as staff: name, email and role per organiser.
+1. **Separate `platform` schema:** yes.
+2. **`memberT` and `PaidT`:** `memberT` holds every WASRA number issued, from 1 to the latest upload, including numbers with no name. Current members are the ones with a `PaidT` row for the current financial year. So:
+   - only `memberT` rows **with a name** become people; numbers without a name are not copied;
+   - "current member" comes from `PaidT` for the current year, not from `memberT`;
+   - `memberT` is the master for names. Where a WASPS member's number has no name in `memberT`, or the names differ, it goes to `copy_issues` for an admin.
+3. **First staff logins** (all admin, attached the first time each signs in with a confirmed email):
+   - WASRA: president@wasra.au, treasurer@wasra.au
+   - WASPS: captain@wasps.club
+
+## 7. Notes
+
+- WASPS has 32 physical bays at Whiteman Park (`rules.ts`), not 20. Visitor bays 17–20 are held back.
+- `lib/event-allocation/rules.ts` is in this public repo with the fixed-bay member numbers and a junior's name. These move into the admin-only `bay_locks` and settings tables in Phase 1, and are then removed from the code.
