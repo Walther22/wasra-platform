@@ -149,7 +149,7 @@ The `app_…` names are **views**, not duplicate tables: `app_venue_issues`, `ap
 6. **Phase 3:** WA Police form; bring other clubs on (start with simple settings: manual scores, results, championship); association-wide views (state rankings, cross-club results).
 7. **Switch-over** before 1 February 2027.
 
-Work on branches. Paul merges to main himself (pushes straight to main are blocked without his sign-off). Tell Paul when a change is finished before he merges, so later commits don't miss the merge.
+Claude pushes finished, tested changes straight to main (Paul's decision, 7 December 2026) and tells Paul what changed. Database migrations are not run automatically: Paul runs each new file in `supabase/migrations/` in the Supabase SQL Editor, in order.
 
 ---
 
