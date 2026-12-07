@@ -293,6 +293,14 @@ begin
     having count(*) > 1;
 
     insert into platform.copy_issues (run_id, source_table, source_key, issue_code, message)
+    select v_run, 'PaidT', pt."ID"::text, 'paid_incomplete',
+           'PaidT row ' || pt."ID" || ' has no ' ||
+           case when pt."FKMemID" is null and pt."FKFYID" is null then 'WASRA number or year'
+                when pt."FKMemID" is null then 'WASRA number' else 'year' end || ', so it was not copied.'
+    from public."PaidT" pt
+    where pt."FKMemID" is null or pt."FKFYID" is null;
+
+    insert into platform.copy_issues (run_id, source_table, source_key, issue_code, message)
     select v_run, 'PaidT', p.paid_id::text, 'paid_member_unknown',
            'PaidT row ' || p.paid_id || ' is for WASRA number ' || p.memid || ', which has no name in memberT.'
     from pg_temp._p p

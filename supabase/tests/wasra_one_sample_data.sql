@@ -14,3 +14,4 @@ insert into public."PaidT" values
  (2,100,'Senior',3,'Y','later row','02/02/2026','No',null,'0','True','Y'),
  (3,200,'Junior',2,null,null,'2025-02-01',null,null,null,null,null),
  (4,2,'Senior',3,null,null,null,null,null,null,null,null);
+insert into public."PaidT" values (5,200,'Senior',null,null,null,null,null,null,null,null,null);
