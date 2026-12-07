@@ -149,13 +149,17 @@ create table if not exists platform.association_memberships (
     id bigint generated always as identity primary key,
     person_id bigint not null references platform.people (id) on delete cascade,
     financial_year_id bigint not null references platform.financial_years (id),
-    member_type text,
+    member_type text,                           -- PaidT.Mtype
+    member_type_code text,                      -- PaidT.FKMemTypID
     paid boolean not null default true,
-    paid_on date,
+    paid_on date,                               -- PaidT.EntryDate
     nif_signed boolean,
-    terms_accepted boolean,
+    tra_terms_accepted boolean,
+    wasra_terms_accepted boolean,
     card_printed boolean,
-    source_paid_id text,                        -- PaidT key, so a re-run updates the same row
+    committee_approval text,
+    notes text,
+    source_paid_id bigint unique,               -- PaidT.ID, so a re-run updates the same row
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (person_id, financial_year_id)

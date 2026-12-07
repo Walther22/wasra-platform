@@ -103,5 +103,8 @@ Two sources, both re-runnable as often as needed:
 
 ## 7. Notes
 
+- **Financial years:** `PaidT.FKFYID` has no year table. Years are created as "Year 1", "Year 2" … for an admin to rename, and year **3 is current** (as WASRA One assumes) until an admin picks another: `select platform.copy_from_wasra_one(<year id>);`.
+- **Copy from WASRA One** (migration 002) reads `ClubT`, `memberT` and `PaidT` only. Every `ClubT` club becomes an organiser (inactive unless it is one of the platform clubs) so home clubs are kept. WASPS and Kalamunda are linked to `ClubT` by name; Subiaco and Donnybrook are linked by name if found, otherwise listed as an issue. `SignInT` and `OfficialRoleT` are copied with events (later migration).
+
 - WASPS has 32 physical bays at Whiteman Park (`rules.ts`), not 20. Visitor bays 17–20 are held back.
 - `lib/event-allocation/rules.ts` is in this public repo with the fixed-bay member numbers and a junior's name. These move into the admin-only `bay_locks` and settings tables in Phase 1, and are then removed from the code.
